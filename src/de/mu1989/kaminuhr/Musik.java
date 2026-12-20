@@ -65,6 +65,7 @@ final class Musik {
     private void waehlen(List<MediaController> l) {
         MediaController neu = null;
         if (l != null) for (MediaController m : l) {
+            if (ctx.getPackageName().equals(m.getPackageName())) continue; // eigenes Radio nicht doppelt anzeigen
             PlaybackState p = m.getPlaybackState();
             if (p != null && p.getState() == PlaybackState.STATE_PLAYING) { neu = m; break; }
             if (neu == null) neu = m;

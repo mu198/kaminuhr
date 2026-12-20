@@ -53,7 +53,19 @@
   #ortListe button { text-align: left; }
   #musik { position: fixed; left: max(2vw, env(safe-area-inset-left, 0px)); bottom: max(3vh, env(safe-area-inset-bottom, 0px)); z-index: 5; display: flex; align-items: center; gap: 1.6vh;
     background: rgba(16,10,6,.62); border: 1px solid rgba(255,226,191,.18); border-radius: 1.6vh; padding: 1.2vh 1.6vh 1.2vh 1.2vh; max-width: min(46vw, 70vh); color: #fff3e2; }
-  #musik[hidden], #musikErlauben[hidden] { display: none; }
+  #musik[hidden], #musikErlauben[hidden], #radioWahl[hidden], #radioKnopf[hidden] { display: none; }
+  #radioKnopf { position: fixed; left: max(2vw, env(safe-area-inset-left, 0px)); bottom: max(3vh, env(safe-area-inset-bottom, 0px)); z-index: 5; display: flex; align-items: center; gap: 1vh;
+    font: 600 2.4vh system-ui, sans-serif; color: #fff3e2; background: rgba(16,10,6,.62); border: 1px solid rgba(255,226,191,.25); border-radius: 1.6vh; padding: 1.4vh 2.2vh; cursor: pointer; }
+  #radioKnopf svg { width: 3.4vh; height: 3.4vh; fill: #ffd27a; }
+  #radioWahl { position: fixed; inset: 6vh 6vw; z-index: 21; background: rgba(24,14,8,.96); color: #ffe9cc; border: 1px solid rgba(255,226,191,.3); border-radius: 2vh; padding: 2.4vh; display: flex; flex-direction: column; gap: 2vh; cursor: auto; }
+  .rwKopf { display: flex; justify-content: space-between; align-items: center; font: 600 3.4vh system-ui, sans-serif; }
+  .rwKopf button { font: 2.4vh system-ui, sans-serif; padding: 1.2vh 2vh; border-radius: 1vh; border: 1px solid #7a4a2a; background: #4a2c18; color: #ffe2bf; cursor: pointer; }
+  #radioSender { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 34vh), 1fr)); gap: 1.6vh; overflow: auto; }
+  .sender { display: flex; align-items: center; gap: 1.6vh; text-align: left; padding: 1.6vh; border-radius: 1.4vh; border: 2px solid transparent; background: #3a2418; color: #fff3e2; cursor: pointer; font: 2.6vh system-ui, sans-serif; }
+  .sender.an { border-color: #ffd27a; background: #5a3a1e; }
+  .sender .kreis { flex: none; width: 7vh; height: 7vh; border-radius: 50%; display: grid; place-items: center; font: 700 2.4vh system-ui, sans-serif; color: #fff; }
+  .sender small { display: block; font-size: 1.9vh; opacity: .75; margin-top: .3vh; }
+  body.hintergrund #radioKnopf, body.hintergrund #radioWahl { display: none !important; }
   #mBild[hidden] { display: none; }
   #mBild { width: 9vh; height: 9vh; border-radius: 1vh; object-fit: cover; background: #3a2418; flex: none; }
   .mText { min-width: 0; display: flex; flex-direction: column; gap: .3vh; }
@@ -68,7 +80,7 @@
   #mLaut { height: .7vh; min-height: 4px; border-radius: 1vh; background: rgba(255,226,191,.2); margin-top: .6vh; overflow: hidden; }
   #mLaut[hidden] { display: none; }
   #mLautFill { display: block; height: 100%; width: 0; background: #ffd27a; transition: width .2s; }
-  #musikErlauben { position: fixed; left: 2vw; bottom: 3vh; z-index: 5; font: 1.9vh system-ui, sans-serif; color: #ffe2bf; background: rgba(16,10,6,.62); border: 1px solid rgba(255,226,191,.25); border-radius: 1vh; padding: 1vh 1.4vh; }
+  #musikErlauben { position: fixed; left: 2vw; bottom: 12vh; z-index: 5; font: 1.9vh system-ui, sans-serif; color: #ffe2bf; background: rgba(16,10,6,.62); border: 1px solid rgba(255,226,191,.25); border-radius: 1vh; padding: 1vh 1.4vh; }
   body.vorschau #musik { bottom: calc(8px + 56px + env(safe-area-inset-bottom, 0px)); }
   body.draussen .kamin, body.draussen .baum, body.draussen .boden-glanz, body.draussen .licht { display: none; }
   body.draussen .fenster { left: 0; top: 0; width: 100vw; height: 100vh; border: 0; border-radius: 0; box-shadow: none; transform: none; }
@@ -314,6 +326,11 @@
   <button id="ortHintergrund" hidden>Als Live-Hintergrund verwenden</button>
   <button id="ortUpdate" hidden>Nach Update suchen</button>
   <button id="ortZu">Schließen</button>
+</div>
+<button id="radioKnopf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6H8.3l8.26-3.34L15.88 1 3.24 6.15C2.51 6.43 2 7.17 2 8v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zM7 20a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm13-8h-2v-2h-2v2H4V8h16v4z"/></svg>Radio</button>
+<div id="radioWahl" hidden>
+  <div class="rwKopf"><span>Radio hören</span><button id="radioZu">Schließen</button></div>
+  <div id="radioSender"></div>
 </div>
 <button id="updateHinweis" hidden></button>
 <button id="musikErlauben" hidden>Musik anzeigen: Zugriff erlauben</button>
@@ -2090,11 +2107,18 @@ document.getElementById("ortEingabe").addEventListener("keydown", e => { if (e.k
 
 // ---- Jetzt laeuft (Spotify, Transistor ...) ----
 // Die App ruft jetztLaeuft({titel, kuenstler, app, spielt, bild}) auf; ohne Wiedergabe null.
-let musikAus = 0;
+let musikAus = 0, jetztLaeuftIntern = false;
 function jetztLaeuft(d) {
+  // Meldungen anderer Apps ignorieren, solange das eingebaute Radio laeuft
+  if (jetztLaeuftIntern && radioSender) return;
+  jetztLaeuftAnzeigen(d);
+}
+function jetztLaeuftAnzeigen(d) {
   const el = document.getElementById("musik");
   clearTimeout(musikAus);
-  if (!d || (!d.titel && !d.kuenstler)) { el.hidden = true; return; }
+  const rk = document.getElementById("radioKnopf");
+  if (!d || (!d.titel && !d.kuenstler)) { el.hidden = true; rk.hidden = false; return; }
+  rk.hidden = true;
   document.getElementById("mTitel").textContent = d.titel || d.app || "";
   document.getElementById("mKuenstler").textContent = [d.kuenstler, d.album].filter(Boolean).join(" · ");
   document.getElementById("mApp").textContent = d.app || "";
@@ -2105,12 +2129,12 @@ function jetztLaeuft(d) {
   if (d.lautMax) { lb.hidden = false; document.getElementById("mLautFill").style.width = Math.round(100 * d.laut / d.lautMax) + "%"; } else lb.hidden = true;
   el.hidden = false;
   // pausierte Musik nach 3 Minuten ausblenden
-  if (!d.spielt) musikAus = setTimeout(() => { el.hidden = true; }, 180000);
+  if (!d.spielt && !radioSender) musikAus = setTimeout(() => { el.hidden = true; rk.hidden = false; }, 180000);
 }
 function musikBerechtigung(ok) { const b = document.getElementById("musikErlauben"); b.hidden = ok || !window.KaminApp; }
 document.getElementById("musikErlauben").addEventListener("click", () => window.KaminApp && KaminApp.berechtigung());
-[["mLeiser", "leiser"], ["mLauter", "lauter"], ["mZurueck", "zurueck"], ["mPlay", "playpause"], ["mWeiter", "weiter"]].forEach(([id, was]) => document.getElementById(id).addEventListener("click", e => { e.stopPropagation(); if (window.KaminApp) KaminApp.steuern(was); else musikAttrappe(was); }));
-document.getElementById("musik").addEventListener("click", () => window.KaminApp && KaminApp.oeffnen());
+[["mLeiser", "leiser"], ["mLauter", "lauter"], ["mZurueck", "zurueck"], ["mPlay", "playpause"], ["mWeiter", "weiter"]].forEach(([id, was]) => document.getElementById(id).addEventListener("click", e => { e.stopPropagation(); if (radioSender) radioSteuern(was); else if (window.KaminApp) KaminApp.steuern(was); else musikAttrappe(was); }));
+document.getElementById("musik").addEventListener("click", () => { if (radioSender) document.getElementById("radioKnopf").click(); else if (window.KaminApp) KaminApp.oeffnen(); });
 // Attrappe fuer die Vorschau
 function coverBild(f1, f2, txt) {
   const c = document.createElement("canvas"); c.width = c.height = 160; const x = c.getContext("2d");
@@ -2132,6 +2156,70 @@ function musikAttrappe(was) {
   if (was === "leiser") attrappeLaut = Math.max(0, attrappeLaut - 1);
   const d = Object.assign({}, attrappe[attrappeNr]); d.bild = d.bild(); d.spielt = attrappeSpielt; d.laut = attrappeLaut; d.lautMax = 15; jetztLaeuft(d);
 }
+
+// ---- Eingebautes Radio (offizielle Live-Streams der Sender) ----
+const SENDER = [
+  { id: "antbb", name: "Antenne Brandenburg", info: "rbb · Brandenburg", url: "https://dispatcher.rndfnk.com/rbb/antennebrandenburg/live/mp3/mid", farbe: "#c0272d", kurz: "AB" },
+  { id: "rbb888", name: "rbb 88.8", info: "rbb · Berlin, viele Oldies", url: "https://dispatcher.rndfnk.com/rbb/rbb888/live/mp3/mid", farbe: "#d4380d", kurz: "88.8" },
+  { id: "schlager", name: "Schlager Radio", info: "Schlager rund um die Uhr", url: "https://stream.schlagerradio.de/b2-schlagerradio-national/mp3-192/", farbe: "#2f5f9e", kurz: "SR" },
+  { id: "paloma", name: "Radio Paloma", info: "Deutscher Schlager & Volksmusik", url: "https://stream.silvacast.com/RPLive/mp3-128/RadioPaloma_Homepage", farbe: "#8a2a6a", kurz: "RP" },
+  { id: "kult", name: "Paloma Kultschlager", info: "Schlager-Klassiker", url: "https://pool.radiopaloma.de/RP-Kultschlager.mp3", farbe: "#6a3a8a", kurz: "KS" },
+  { id: "mdr", name: "MDR Schlagerwelt", info: "Schlager und Volksmusik", url: "https://mdr-990701-0.sslcast.mdr.de/mdr/990701/0/mp3/high/stream.mp3", farbe: "#1f7a5a", kurz: "MDR" },
+  { id: "xmas", name: "Weihnachtsschlager", info: "Radio Paloma · nur in der Weihnachtszeit", url: "https://pool.radiopaloma.de/RP-XMAS.mp3", farbe: "#a3202a", kurz: "★", saison: 1 },
+  { id: "xmashits", name: "Weihnachts-Hits", info: "Antenne Bayern · nur in der Weihnachtszeit", url: "https://mp3channels.webradio.antenne.de/weihnachts-hits", farbe: "#1f5a3a", kurz: "★", saison: 1 }
+];
+function weihnachtszeit(d) { const m = d.getMonth(), t = d.getDate(); return (m === 10 && t >= 15) || m === 11 || (m === 0 && t <= 6); }
+function senderListe() { const wz = weihnachtszeit(jetzt()); return SENDER.filter(x => !x.saison || wz); }
+const radio = new Audio(); radio.preload = "none";
+let radioSender = null, radioLaut = 0.8, radioWiederholung = 0;
+function radioKarte() {
+  if (!radioSender) return;
+  jetztLaeuftIntern = true;
+  jetztLaeuftAnzeigen({ titel: radioSender.name, kuenstler: radioSender.info.replace(" · nur in der Weihnachtszeit", ""), app: "Radio · live", spielt: !radio.paused, laut: Math.round(radioLaut * 15), lautMax: 15, bild: senderBild(radioSender) });
+}
+function senderBild(x) {
+  const c = document.createElement("canvas"); c.width = c.height = 160; const g = c.getContext("2d");
+  g.fillStyle = x.farbe; g.fillRect(0, 0, 160, 160); g.fillStyle = "#fff"; g.font = "bold " + (x.kurz.length > 3 ? 40 : 52) + "px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(x.kurz, 80, 84);
+  return c.toDataURL("image/png");
+}
+function radioStarten(x) {
+  radioSender = x; radioWiederholung = 0;
+  radio.src = x.url; radio.volume = radioLaut;
+  radio.play().catch(() => {});
+  document.getElementById("radioWahl").hidden = true;
+  radioKarte(); senderMarkieren();
+}
+function radioStopp() { radio.pause(); radio.removeAttribute("src"); radio.load(); radioSender = null; jetztLaeuftIntern = false; jetztLaeuft(null); senderMarkieren(); }
+radio.addEventListener("playing", () => { radioWiederholung = 0; radioKarte(); });
+radio.addEventListener("pause", radioKarte);
+// Stream abgerissen: nach kurzer Pause neu verbinden
+["error", "stalled", "ended"].forEach(ev => radio.addEventListener(ev, () => {
+  if (!radioSender || radioWiederholung > 5) return;
+  radioWiederholung++; setTimeout(() => { if (radioSender) { radio.src = radioSender.url; radio.play().catch(() => {}); } }, 4000);
+}));
+function senderMarkieren() { document.querySelectorAll(".sender").forEach(b => b.classList.toggle("an", !!radioSender && b.dataset.id === radioSender.id)); }
+function radioSteuern(was) {
+  const l = senderListe(), i = radioSender ? l.findIndex(x => x.id === radioSender.id) : -1;
+  if (was === "playpause") { if (radio.paused) radio.play().catch(() => {}); else radio.pause(); }
+  if (was === "weiter") radioStarten(l[(i + 1) % l.length]);
+  if (was === "zurueck") radioStarten(l[(i - 1 + l.length) % l.length]);
+  if (was === "lauter") { radioLaut = Math.min(1, radioLaut + 1 / 15); radio.volume = radioLaut; radioKarte(); }
+  if (was === "leiser") { radioLaut = Math.max(0, radioLaut - 1 / 15); radio.volume = radioLaut; radioKarte(); }
+}
+document.getElementById("radioKnopf").addEventListener("click", () => {
+  const box = document.getElementById("radioSender"); box.textContent = "";
+  senderListe().forEach(x => {
+    const b = document.createElement("button"); b.className = "sender"; b.dataset.id = x.id;
+    b.innerHTML = `<span class="kreis" style="background:${x.farbe}"></span><span><span class="sName"></span><small></small></span>`;
+    b.querySelector(".kreis").textContent = x.kurz; b.querySelector(".sName").textContent = x.name; b.querySelector("small").textContent = x.info;
+    b.addEventListener("click", () => radioStarten(x)); box.appendChild(b);
+  });
+  if (radioSender) { const s = document.createElement("button"); s.className = "sender"; s.innerHTML = '<span class="kreis" style="background:#555">■</span><span>Radio ausschalten</span>'; s.addEventListener("click", () => { radioStopp(); document.getElementById("radioWahl").hidden = true; }); box.appendChild(s); }
+  senderMarkieren(); document.getElementById("radioWahl").hidden = false;
+});
+document.getElementById("radioZu").addEventListener("click", () => { document.getElementById("radioWahl").hidden = true; });
+// App im Hintergrund: Radio anhalten, damit nichts unbemerkt weiterlaeuft
+document.addEventListener("visibilitychange", () => { if (document.hidden && !HINTERGRUND && radioSender) radio.pause(); });
 
 // ---- Vorschau-Leiste (?vorschau=1) ----
 const BEISPIEL_DATUM = { januar: "2027-01-20", februar: "2027-02-12", maerz: "2027-03-10", april: "2027-04-20", mai_monat: "2027-05-22", juni: "2027-06-15",
@@ -2171,6 +2259,7 @@ vorschauLeiste();
 szenePruefen(jetzt(), true);
 uhr(); setInterval(uhr, 10000);
 wetterHolen(); setInterval(wetterHolen, 15 * 60000);
+if (q.has("radiowahl")) document.getElementById("radioKnopf").click();
 if (q.get("musik") && MUSIK_BEISPIELE[q.get("musik")]) { attrappe = MUSIK_BEISPIELE[q.get("musik")]; musikAttrappe(""); }
 </script>
 </body>
