@@ -37,23 +37,7 @@
   .uhr .k100 { font-style: italic; opacity: 0.85; font-size: 1.9vh; }
   .schein.gross { background: radial-gradient(circle, rgba(255,170,60,.5), rgba(255,130,30,.15) 45%, rgba(255,110,20,0) 70%); animation-duration: .7s; }
   .flackerLicht .lichter { animation: kschein .5s ease-in-out infinite alternate; }
-  body.vorschau, body.start { cursor: auto; }
-  body.start .temp { cursor: default; }
-  /* Startbildschirm: Szene hat nur ~60 % der Hoehe, Schrift darum relativ groesser; Spruchzeilen entfallen */
-  body.start .uhr { top: 3vh; }
-  body.start .uhr .zeit { font-size: 15vh; }
-  body.start .uhr .tageszeit { font-size: 4.6vh; }
-  body.start .uhr .datum { font-size: 3.6vh; }
-  body.start .kamin { width: min(40vw, 70vh); }
-  body.start .uhr .info { font-size: 3.6vh; }
-  body.start .uhr .k100, body.start #regel { display: none; }
-  body.start .temp .grad { font-size: 14vh; } body.start .temp .lage { font-size: 4.4vh; }
-  body.start:not(.draussen) .temp .grad { font-size: 11vh; }
-  body.start #radioKnopf, body.start #updateHinweis, body.start #sperrKnopf, body.start #musikErlauben { display: none !important; }
-  body.start #musik, body.start.musikAn #musik { left: max(2vw, env(safe-area-inset-left, 0px)); padding: 1.6vh 2vh 1.6vh 1.6vh; border-radius: 2.4vh; gap: 2vh; max-width: max(40vw, min(92vw, 300px)); }
-  body.start #mBild { width: 14vh; height: 14vh; }
-  body.start #mTitel { font-size: 3.8vh; } body.start #mKuenstler { font-size: 3vh; } body.start #mApp { font-size: 2.3vh; }
-  body.start .mTasten button { width: 7.6vh; height: 7.6vh; } body.start .mTasten svg { width: 3.8vh; height: 3.8vh; }
+  body.vorschau { cursor: auto; }
   body.hintergrund .uhr, body.hintergrund .temp, body.hintergrund #musik, body.hintergrund #musikErlauben, body.hintergrund #ortDialog { display: none !important; }
   #ortHintergrund[hidden], #ortUpdate[hidden], #updateHinweis[hidden] { display: none; }
   #sperrKnopf { position: fixed; right: max(2vw, env(safe-area-inset-right, 0px)); bottom: max(3vh, env(safe-area-inset-bottom, 0px)); z-index: 5; display: flex; align-items: center; gap: 1vh;
@@ -381,8 +365,6 @@ const q = new URLSearchParams(location.search);
 const AUSGABE_STANDARD = "heim";
 // Live-Hintergrund (?hintergrund=1): ohne Uhr und Text
 const HINTERGRUND = new URLSearchParams(location.search).has("hintergrund");
-// Startbildschirm (?start=1): Szene im oberen Teil des Heim-Launchers. Radio kommt ueber die Kachel, Ort und Updates nur in den Personal-Einstellungen
-const START = q.has("start");
 const TAKT = 50; // auch im Live-Hintergrund volle Bildrate (halbe ruckelte)
 if (HINTERGRUND) document.documentElement.classList.add("hg");
 const VORGABE = { datum: q.get("datum"), stunde: q.has("stunde") ? +q.get("stunde") : null, wetter: q.get("wetter"), szene: q.get("szene"),
@@ -2101,16 +2083,15 @@ function uhr() {
 }
 
 // ---- Ort fuer das Wetter waehlen (Tippen auf die Temperatur) ----
-document.getElementById("temp").addEventListener("click", () => { if (START) return; const d = document.getElementById("ortDialog"); d.hidden = false; document.getElementById("ortEingabe").value = ""; document.getElementById("ortListe").textContent = "Aktuell: " + WETTER_ORT.name + (window.KaminUpdate ? " · App-Version " + KaminUpdate.version() : ""); });
+document.getElementById("temp").addEventListener("click", () => { const d = document.getElementById("ortDialog"); d.hidden = false; document.getElementById("ortEingabe").value = ""; document.getElementById("ortListe").textContent = "Aktuell: " + WETTER_ORT.name + (window.KaminUpdate ? " · App-Version " + KaminUpdate.version() : ""); });
 document.getElementById("ortHintergrund").hidden = !window.KaminSystem;
 // ---- Updates (App holt neue Versionen von GitHub) ----
 document.getElementById("ortUpdate").hidden = !window.KaminUpdate;
 document.getElementById("ortUpdate").addEventListener("click", () => { document.getElementById("ortListe").textContent = "Suche nach Updates …"; window.KaminUpdate && KaminUpdate.suchen(); });
-function updateStatus(t) { if (START && window.KaminStart) KaminStart.update(t, false); const l = document.getElementById("ortListe"); if (!document.getElementById("ortDialog").hidden) l.textContent = t; else { const h = document.getElementById("updateHinweis"); h.textContent = t; h.hidden = false; clearTimeout(updateStatus.t); updateStatus.t = setTimeout(() => { if (!updateNeu) h.hidden = true; }, 15000); } }
+function updateStatus(t) { const l = document.getElementById("ortListe"); if (!document.getElementById("ortDialog").hidden) l.textContent = t; else { const h = document.getElementById("updateHinweis"); h.textContent = t; h.hidden = false; clearTimeout(updateStatus.t); updateStatus.t = setTimeout(() => { if (!updateNeu) h.hidden = true; }, 15000); } }
 let updateNeu = "";
 function updateVerfuegbar(v) {
   updateNeu = v;
-  if (START && window.KaminStart) KaminStart.update("Version " + v + " ist verfügbar.", true);
   const h = document.getElementById("updateHinweis"); h.textContent = "Update " + v + " verfügbar – jetzt aktualisieren"; h.hidden = false;
   if (!document.getElementById("ortDialog").hidden) document.getElementById("ortListe").textContent = "Version " + v + " ist verfügbar. Unten rechts auf den gelben Knopf tippen.";
 }
@@ -2315,14 +2296,6 @@ function vorschauLeiste() {
 
 // ---- Start ----
 if (HINTERGRUND) document.body.classList.add("hintergrund");
-if (START) document.body.classList.add("start");
-// Launcher: Senderwahl braucht den ganzen Bildschirm
-if (START) { const mo = new MutationObserver(() => { const offen = !document.getElementById("radioWahl").hidden || !document.getElementById("ortDialog").hidden; window.KaminStart ? KaminStart.vollbild(offen) : parent.postMessage({ kaminVollbild: offen }, "*"); });
-  ["radioWahl", "ortDialog"].forEach(id => mo.observe(document.getElementById(id), { attributes: true, attributeFilter: ["hidden"] })); }
-// Vom Startbildschirm aufgerufen: Senderwahl, Ortswahl (Personal), alles schliessen (Home-Taste)
-function radioWaehlen() { document.getElementById("radioKnopf").click(); }
-function ortWaehlen() { const d = document.getElementById("ortDialog"); d.hidden = false; document.getElementById("ortEingabe").value = ""; document.getElementById("ortListe").textContent = "Aktuell: " + WETTER_ORT.name; }
-function allesZu() { ["radioWahl", "ortDialog"].forEach(id => document.getElementById(id).hidden = true); }
 vorschauLeiste();
 szenePruefen(jetzt(), true);
 uhr(); setInterval(uhr, 10000);
