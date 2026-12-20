@@ -26,6 +26,8 @@
   .uhr .tageszeit { font-size: 3.6vh; font-weight: 600; margin-top: .5vh; }
   .uhr .datum { font-size: 2.6vh; opacity: 0.95; margin-top: .4vh; }
   .uhr .info { font-size: 2vh; opacity: 0.9; margin-top: 0.4vh; }
+  .uhr .anlass { margin-top: .2vh; font-weight: 600; }
+  .uhr .anlass:empty { display: none; }
   .temp { position: absolute; right: 3vw; top: 4vh; z-index: 3; text-align: right; color: #fff8ec; text-shadow: 0 2px 12px rgba(0,0,0,.55), 0 0 3px rgba(0,0,0,.4); }
   .temp .grad { font-size: 10vh; font-weight: 400; line-height: 1; }
   .temp .lage { font-size: 3vh; opacity: .95; }
@@ -117,7 +119,7 @@
 <div class="raum">
   <div class="fenster"><canvas id="schnee"></canvas></div>
   <div class="temp" id="temp"><div class="grad" id="grad"></div><div class="lage" id="lage"></div></div>
-  <div class="uhr"><div class="zeit" id="zeit">--:--</div><div class="tageszeit" id="tageszeit"></div><div class="datum" id="datum"></div><div class="info" id="wetter"></div><div class="info k100" id="regel"></div><div class="info k100" id="k100"></div></div>
+  <div class="uhr"><div class="zeit" id="zeit">--:--</div><div class="tageszeit" id="tageszeit"></div><div class="datum" id="datum"></div><div class="datum anlass" id="anlass"></div><div class="info" id="wetter"></div><div class="info k100" id="regel"></div><div class="info k100" id="k100"></div></div>
   <div class="boden-glanz"></div>
 
   <svg class="baum" viewBox="0 0 400 760" preserveAspectRatio="xMidYMax meet" id="baum">
@@ -2031,7 +2033,8 @@ function uhr() {
   document.getElementById("regel").textContent = bauernregel(d);
   document.getElementById("zeit").textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
   const a = anlassText(d);
-  document.getElementById("datum").textContent = d.getDate() + ". " + monate[d.getMonth()] + " " + d.getFullYear() + "  ·  " + jahreszeit(d) + (a ? "  ·  " + a : "");
+  document.getElementById("datum").textContent = d.getDate() + ". " + monate[d.getMonth()] + " " + d.getFullYear() + "  ·  " + jahreszeit(d);
+  document.getElementById("anlass").textContent = a;
   document.getElementById("k100").textContent = kalender100(d);
   szenePruefen(d);
 }
