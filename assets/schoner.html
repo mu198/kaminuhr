@@ -63,6 +63,9 @@
   .mTasten button:focus-visible { outline: 2px solid #ffb050; }
   .mTasten svg { width: 2.8vh; height: 2.8vh; fill: #fff3e2; }
   #musik.pause #mBild { opacity: .6; }
+  #mLaut { height: .7vh; min-height: 4px; border-radius: 1vh; background: rgba(255,226,191,.2); margin-top: .6vh; overflow: hidden; }
+  #mLaut[hidden] { display: none; }
+  #mLautFill { display: block; height: 100%; width: 0; background: #ffd27a; transition: width .2s; }
   #musikErlauben { position: fixed; left: 2vw; bottom: 3vh; z-index: 5; font: 1.9vh system-ui, sans-serif; color: #ffe2bf; background: rgba(16,10,6,.62); border: 1px solid rgba(255,226,191,.25); border-radius: 1vh; padding: 1vh 1.4vh; }
   body.vorschau #musik { bottom: calc(8px + 56px + env(safe-area-inset-bottom, 0px)); }
   body.draussen .kamin, body.draussen .baum, body.draussen .boden-glanz, body.draussen .licht { display: none; }
@@ -293,8 +296,10 @@
 <div class="licht" id="licht"></div>
 <div id="musik" hidden>
   <img id="mBild" alt="">
-  <div class="mText"><div id="mTitel"></div><div id="mKuenstler"></div><div id="mApp"></div></div>
+  <div class="mText"><div id="mTitel"></div><div id="mKuenstler"></div><div id="mApp"></div><div id="mLaut" hidden><span id="mLautFill"></span></div></div>
   <div class="mTasten">
+    <button id="mLeiser" aria-label="Leiser"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm11 2h7v2h-7z"/></svg></button>
+    <button id="mLauter" aria-label="Lauter"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13 2V8h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/></svg></button>
     <button id="mZurueck" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
     <button id="mPlay" aria-label="Abspielen oder Pause"><svg viewBox="0 0 24 24"><path id="mPlayIcon" d="M7 5v14l12-7z"/></svg></button>
     <button id="mWeiter" aria-label="Weiter"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
@@ -2081,13 +2086,15 @@ function jetztLaeuft(d) {
   const b = document.getElementById("mBild"); if (d.bild) { b.src = d.bild; b.hidden = false; } else b.hidden = true;
   document.getElementById("mPlayIcon").setAttribute("d", d.spielt ? "M6 5h4v14H6zM14 5h4v14h-4z" : "M7 5v14l12-7z");
   el.classList.toggle("pause", !d.spielt);
+  const lb = document.getElementById("mLaut");
+  if (d.lautMax) { lb.hidden = false; document.getElementById("mLautFill").style.width = Math.round(100 * d.laut / d.lautMax) + "%"; } else lb.hidden = true;
   el.hidden = false;
   // pausierte Musik nach 3 Minuten ausblenden
   if (!d.spielt) musikAus = setTimeout(() => { el.hidden = true; }, 180000);
 }
 function musikBerechtigung(ok) { const b = document.getElementById("musikErlauben"); b.hidden = ok || !window.KaminApp; }
 document.getElementById("musikErlauben").addEventListener("click", () => window.KaminApp && KaminApp.berechtigung());
-[["mZurueck", "zurueck"], ["mPlay", "playpause"], ["mWeiter", "weiter"]].forEach(([id, was]) => document.getElementById(id).addEventListener("click", e => { e.stopPropagation(); if (window.KaminApp) KaminApp.steuern(was); else musikAttrappe(was); }));
+[["mLeiser", "leiser"], ["mLauter", "lauter"], ["mZurueck", "zurueck"], ["mPlay", "playpause"], ["mWeiter", "weiter"]].forEach(([id, was]) => document.getElementById(id).addEventListener("click", e => { e.stopPropagation(); if (window.KaminApp) KaminApp.steuern(was); else musikAttrappe(was); }));
 document.getElementById("musik").addEventListener("click", () => window.KaminApp && KaminApp.oeffnen());
 // Attrappe fuer die Vorschau
 function coverBild(f1, f2, txt) {
@@ -2101,12 +2108,14 @@ const MUSIK_BEISPIELE = {
   transistor: [{ titel: "Beispielsender", kuenstler: "Live", album: "", app: "Radio-App", bild: () => coverBild("#e8701a", "#5a2a08", "1") },
                { titel: "Zweiter Sender", kuenstler: "Nachrichten", album: "", app: "Radio-App", bild: () => coverBild("#2f5f9e", "#0e1e3a", "2") }]
 };
-let attrappe = null, attrappeNr = 0, attrappeSpielt = true;
+let attrappe = null, attrappeNr = 0, attrappeSpielt = true, attrappeLaut = 9;
 function musikAttrappe(was) {
   if (!attrappe) return;
   if (was === "playpause") attrappeSpielt = !attrappeSpielt;
   if (was === "weiter" || was === "zurueck") attrappeNr = (attrappeNr + 1) % attrappe.length;
-  const d = Object.assign({}, attrappe[attrappeNr]); d.bild = d.bild(); d.spielt = attrappeSpielt; jetztLaeuft(d);
+  if (was === "lauter") attrappeLaut = Math.min(15, attrappeLaut + 1);
+  if (was === "leiser") attrappeLaut = Math.max(0, attrappeLaut - 1);
+  const d = Object.assign({}, attrappe[attrappeNr]); d.bild = d.bild(); d.spielt = attrappeSpielt; d.laut = attrappeLaut; d.lautMax = 15; jetztLaeuft(d);
 }
 
 // ---- Vorschau-Leiste (?vorschau=1) ----

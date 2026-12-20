@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
+import android.media.AudioManager;
 import android.media.MediaMetadata;
 import android.media.session.MediaController;
 import android.media.session.MediaSessionManager;
@@ -78,6 +79,7 @@ final class Musik {
         @Override public void onMetadataChanged(MediaMetadata m) { senden(); }
         @Override public void onPlaybackStateChanged(PlaybackState s) { senden(); }
         @Override public void onSessionDestroyed() { aktiv = null; senden(); }
+        @Override public void onAudioInfoChanged(MediaController.PlaybackInfo info) { senden(); }
     };
 
     private void senden() {
@@ -90,6 +92,8 @@ final class Musik {
             o.put("app", appName(pkg));
             o.put("paket", pkg);
             o.put("spielt", p != null && p.getState() == PlaybackState.STATE_PLAYING);
+            MediaController.PlaybackInfo pi = aktiv.getPlaybackInfo();
+            if (pi != null && pi.getMaxVolume() > 0) { o.put("laut", pi.getCurrentVolume()); o.put("lautMax", pi.getMaxVolume()); }
             if (m != null) {
                 o.put("titel", text(m, MediaMetadata.METADATA_KEY_TITLE, MediaMetadata.METADATA_KEY_DISPLAY_TITLE));
                 o.put("kuenstler", text(m, MediaMetadata.METADATA_KEY_ARTIST, MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE));
@@ -131,6 +135,8 @@ final class Musik {
                     case "playpause": if (p != null && p.getState() == PlaybackState.STATE_PLAYING) t.pause(); else t.play(); break;
                     case "weiter": t.skipToNext(); break;
                     case "zurueck": t.skipToPrevious(); break;
+                    case "lauter": aktiv.adjustVolume(AudioManager.ADJUST_RAISE, 0); haupt.postDelayed(Musik.this::senden, 150); break;
+                    case "leiser": aktiv.adjustVolume(AudioManager.ADJUST_LOWER, 0); haupt.postDelayed(Musik.this::senden, 150); break;
                 }
             });
         }
