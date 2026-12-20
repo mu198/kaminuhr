@@ -39,7 +39,9 @@
   .flackerLicht .lichter { animation: kschein .5s ease-in-out infinite alternate; }
   body.vorschau { cursor: auto; }
   body.hintergrund .uhr, body.hintergrund .temp, body.hintergrund #musik, body.hintergrund #musikErlauben, body.hintergrund #ortDialog { display: none !important; }
-  #ortHintergrund[hidden] { display: none; }
+  #ortHintergrund[hidden], #ortUpdate[hidden], #updateHinweis[hidden] { display: none; }
+  #updateHinweis { position: fixed; right: 2vw; bottom: 3vh; z-index: 6; font: 1.9vh system-ui, sans-serif; color: #1a1008; background: #ffd27a; border: 0; border-radius: 1vh; padding: 1vh 1.6vh; cursor: pointer; }
+  body.hintergrund #updateHinweis { display: none !important; }
   .temp { cursor: pointer; }
   #ortDialog { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 20; width: min(560px, 90vw); background: rgba(24,14,8,.95); color: #ffe9cc;
     border: 1px solid rgba(255,226,191,.3); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px; font: 20px system-ui, sans-serif; cursor: auto; }
@@ -310,8 +312,10 @@
   <div class="ortZeile"><input id="ortEingabe" type="text" autocomplete="off" placeholder="z. B. Jüterbog"><button id="ortSuchen">Suchen</button></div>
   <div id="ortListe"></div>
   <button id="ortHintergrund" hidden>Als Live-Hintergrund verwenden</button>
+  <button id="ortUpdate" hidden>Nach Update suchen</button>
   <button id="ortZu">Schließen</button>
 </div>
+<button id="updateHinweis" hidden></button>
 <button id="musikErlauben" hidden>Musik anzeigen: Zugriff erlauben</button>
 
 <script>
@@ -2045,8 +2049,19 @@ function uhr() {
 }
 
 // ---- Ort fuer das Wetter waehlen (Tippen auf die Temperatur) ----
-document.getElementById("temp").addEventListener("click", () => { const d = document.getElementById("ortDialog"); d.hidden = false; document.getElementById("ortEingabe").value = ""; document.getElementById("ortListe").textContent = "Aktuell: " + WETTER_ORT.name; });
+document.getElementById("temp").addEventListener("click", () => { const d = document.getElementById("ortDialog"); d.hidden = false; document.getElementById("ortEingabe").value = ""; document.getElementById("ortListe").textContent = "Aktuell: " + WETTER_ORT.name + (window.KaminUpdate ? " · App-Version " + KaminUpdate.version() : ""); });
 document.getElementById("ortHintergrund").hidden = !window.KaminSystem;
+// ---- Updates (App holt neue Versionen von GitHub) ----
+document.getElementById("ortUpdate").hidden = !window.KaminUpdate;
+document.getElementById("ortUpdate").addEventListener("click", () => { document.getElementById("ortListe").textContent = "Suche nach Updates …"; window.KaminUpdate && KaminUpdate.suchen(); });
+function updateStatus(t) { const l = document.getElementById("ortListe"); if (!document.getElementById("ortDialog").hidden) l.textContent = t; else { const h = document.getElementById("updateHinweis"); h.textContent = t; h.hidden = false; clearTimeout(updateStatus.t); updateStatus.t = setTimeout(() => { if (!updateNeu) h.hidden = true; }, 15000); } }
+let updateNeu = "";
+function updateVerfuegbar(v) {
+  updateNeu = v;
+  const h = document.getElementById("updateHinweis"); h.textContent = "Update " + v + " verfügbar – jetzt aktualisieren"; h.hidden = false;
+  if (!document.getElementById("ortDialog").hidden) document.getElementById("ortListe").textContent = "Version " + v + " ist verfügbar. Unten rechts auf den gelben Knopf tippen.";
+}
+document.getElementById("updateHinweis").addEventListener("click", () => { if (updateNeu && window.KaminUpdate) KaminUpdate.installieren(); });
 document.getElementById("ortHintergrund").addEventListener("click", () => { document.getElementById("ortDialog").hidden = true; window.KaminSystem && KaminSystem.hintergrundSetzen(); });
 document.getElementById("ortZu").addEventListener("click", () => { document.getElementById("ortDialog").hidden = true; });
 async function ortSuchen() {

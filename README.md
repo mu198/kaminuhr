@@ -31,12 +31,14 @@ Beide lassen sich nebeneinander installieren.
 3. Ort für das Wetter: in der App auf die Temperatur tippen und den Ort suchen.
 4. Musik-Anzeige: „Musik anzeigen: Zugriff erlauben“ antippen und die App freigeben. Lässt sich der Schalter nicht umlegen: Einstellungen > Apps > Kaminuhr > ⋮ > „Eingeschränkte Einstellungen zulassen“.
 5. Live-Hintergrund: auf die Temperatur tippen > „Als Live-Hintergrund verwenden“.
+6. Updates: Die App sucht alle 12 Stunden nach einer neuen Version und zeigt dann unten rechts einen gelben Knopf. Ein Tipp lädt und installiert sie, die Installation einmal bestätigen. Von Hand: auf die Temperatur tippen > „Nach Update suchen“.
 
 Mindestens Android 7.1 (API 25), auch Fire TV.
 
 ## Berechtigungen
 
-- **Internet**: nur für das Wetter und die Ortssuche
+- **Internet**: für das Wetter, die Ortssuche und die Update-Suche auf GitHub
+- **Apps installieren**: nur für die eigenen Updates aus den GitHub-Releases
 - **Zugriff auf Benachrichtigungen** (optional): nur um zu lesen, welche Musik gerade läuft. Es werden keine Benachrichtigungen gespeichert oder verschickt.
 
 Keine Werbung, kein Tracking, keine Konten.

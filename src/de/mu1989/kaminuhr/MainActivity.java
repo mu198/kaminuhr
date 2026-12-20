@@ -16,12 +16,15 @@ import android.webkit.WebView;
 public class MainActivity extends Activity {
     private WebView web;
     private Musik musik;
+    private Updater updater;
+    private long letzteSuche;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         web = Kamin.erstelle(this);
         musik = new Musik(this, web);
+        updater = new Updater(this, web);
         web.addJavascriptInterface(new Object() {
             @JavascriptInterface public void hintergrundSetzen() {
                 runOnUiThread(() -> {
@@ -57,7 +60,9 @@ public class MainActivity extends Activity {
     }
 
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) vollbild(); }
-    @Override protected void onResume() { super.onResume(); if (web != null) { web.onResume(); web.resumeTimers(); } if (musik != null) web.postDelayed(musik::start, 1500); }
+    @Override protected void onResume() { super.onResume(); if (web != null) { web.onResume(); web.resumeTimers(); } if (musik != null) web.postDelayed(musik::start, 1500);
+        // hoechstens alle 12 Stunden still nach Updates sehen
+        if (updater != null && System.currentTimeMillis() - letzteSuche > 12 * 3600000L) { letzteSuche = System.currentTimeMillis(); web.postDelayed(() -> updater.suchen(true), 8000); } }
     @Override protected void onPause() { if (musik != null) musik.stop(); if (web != null) { web.onPause(); } super.onPause(); }
     @Override protected void onDestroy() { if (web != null) { web.destroy(); web = null; } super.onDestroy(); }
 }
