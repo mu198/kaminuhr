@@ -369,11 +369,11 @@ function termine(j) {
     { d: new Date(j, 2, 20), n: "Frühlingsanfang", g: "Frühlingsanfang" },
     { d: plusTage(E, -2), n: "Karfreitag", g: "Karfreitag" },
     { d: E, n: "Ostern", g: "Frohe Ostern!" },
-    { d: plusTage(E, 1), n: "Ostermontag", g: "Frohe Ostern!" },
+    { d: plusTage(E, 1), n: "Ostermontag", g: "Frohe Ostern!", still: 1 },
     { d: new Date(j, 4, 1), n: "Tag der Arbeit", g: "Tag der Arbeit" },
     { d: plusTage(E, 39), n: "Christi Himmelfahrt", g: "Christi Himmelfahrt · Vatertag" },
     { d: plusTage(E, 49), n: "Pfingsten", g: "Frohe Pfingsten!" },
-    { d: plusTage(E, 50), n: "Pfingstmontag", g: "Frohe Pfingsten!" },
+    { d: plusTage(E, 50), n: "Pfingstmontag", g: "Frohe Pfingsten!", still: 1 },
     { d: new Date(j, 5, 21), n: "Sommeranfang", g: "Sommeranfang" },
     { d: new Date(j, 8, 22), n: "Herbstanfang", g: "Herbstanfang" },
     { d: new Date(j, 9, 3), n: "Tag der Deutschen Einheit", g: "Tag der Deutschen Einheit" },
@@ -383,8 +383,8 @@ function termine(j) {
     { d: adv[2], n: "3. Advent", g: "Schönen 3. Advent!", still: 1 },
     { d: adv[3], n: "4. Advent", g: "Schönen 4. Advent!", still: 1 },
     { d: new Date(j, 11, 24), n: "Heiligabend", g: "Frohe Weihnachten!" },
-    { d: new Date(j, 11, 25), n: "Weihnachten", g: "Frohe Weihnachten!" },
-    { d: new Date(j, 11, 26), n: "2. Weihnachtstag", g: "Frohe Weihnachten!" },
+    { d: new Date(j, 11, 25), n: "Weihnachten", g: "Frohe Weihnachten!", still: 1 },
+    { d: new Date(j, 11, 26), n: "2. Weihnachtstag", g: "Frohe Weihnachten!", still: 1 },
     { d: new Date(j, 11, 31), n: "Silvester", g: "Guten Rutsch!" }
   ];
 }
@@ -392,12 +392,14 @@ function anlassText(d) {
   const t = nurTag(d), j = d.getFullYear();
   const alle = termine(j).concat(termine(j + 1));
   const heute = alle.find(x => x.d.getTime() === t.getTime());
-  if (heute) return heute.g;
-  const naechster = alle.filter(x => !x.still && x.d > t).sort((a, b) => a.d - b.d)[0];
-  if (!naechster) return "";
-  const n = Math.round((naechster.d - t) / 864e5);
-  if (n > 45) return "";
-  return "noch " + n + (n === 1 ? " Tag" : " Tage") + " bis " + naechster.n;
+  // Countdown laeuft auch an Feiertagen weiter (z. B. „Schönen 4. Advent! · noch 4 Tage bis Heiligabend“)
+  const naechster = alle.filter(x => !x.still && x.d > t && (!heute || x.n !== heute.n)).sort((a, b) => a.d - b.d)[0];
+  let zaehler = "";
+  if (naechster) {
+    const n = Math.round((naechster.d - t) / 864e5);
+    if (n <= 45) zaehler = (n === 1 ? "morgen ist " + naechster.n : "noch " + n + " Tage bis " + naechster.n);
+  }
+  return [heute ? heute.g : "", zaehler].filter(Boolean).join("  ·  ");
 }
 
 // Bausteine je Szene
