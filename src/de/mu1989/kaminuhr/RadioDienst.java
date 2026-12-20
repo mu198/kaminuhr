@@ -41,6 +41,19 @@ public class RadioDienst extends Service {
     private AudioFocusRequest fokus;
     private final Handler haupt = new Handler(Looper.getMainLooper());
     private int versuche;
+    private boolean hatFokus, kurzWeg, imVordergrund;
+    // EIN Fokus-Beobachter fuer die ganze Laufzeit: jede neue Anfrage mit neuem Beobachter
+    // haette den alten mit AUDIOFOCUS_LOSS beendet (= Radio ging an und aus)
+    private final AudioManager.OnAudioFocusChangeListener fokusBeobachter = f -> {
+        if (f == AudioManager.AUDIOFOCUS_LOSS) { hatFokus = false; pause(); }
+        else if (f == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) { if (mp != null && spielt) { try { mp.pause(); } catch (Exception e) { } kurzWeg = true; } }
+        else if (f == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) { if (mp != null) try { mp.setVolume(0.3f, 0.3f); } catch (Exception e) { } }
+        else if (f == AudioManager.AUDIOFOCUS_GAIN) {
+            hatFokus = true;
+            if (mp != null) { try { mp.setVolume(1f, 1f); if (kurzWeg && spielt) mp.start(); } catch (Exception e) { } }
+            kurzWeg = false;
+        }
+    };
 
     @Override public IBinder onBind(Intent i) { return null; }
 
@@ -82,12 +95,12 @@ public class RadioDienst extends Service {
     private JSONObject sender() { try { return liste.getJSONObject(nr); } catch (Exception e) { return null; } }
 
     private boolean fokusHolen() {
-        AudioManager.OnAudioFocusChangeListener l = f -> { if (f == AudioManager.AUDIOFOCUS_LOSS) pause(); else if (f == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) { if (mp != null && mp.isPlaying()) mp.pause(); } else if (f == AudioManager.AUDIOFOCUS_GAIN && spielt && mp != null) mp.start(); };
+        if (hatFokus) return true;
         if (Build.VERSION.SDK_INT >= 26) {
-            fokus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN).setAudioAttributes(attr()).setOnAudioFocusChangeListener(l).build();
-            return am.requestAudioFocus(fokus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
-        }
-        return am.requestAudioFocus(l, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
+            if (fokus == null) fokus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN).setAudioAttributes(attr()).setOnAudioFocusChangeListener(fokusBeobachter).build();
+            hatFokus = am.requestAudioFocus(fokus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
+        } else hatFokus = am.requestAudioFocus(fokusBeobachter, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
+        return hatFokus;
     }
 
     private static AudioAttributes attr() { return new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build(); }
@@ -99,7 +112,7 @@ public class RadioDienst extends Service {
         mp = new MediaPlayer();
         mp.setAudioAttributes(attr());
         mp.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK);
-        mp.setOnPreparedListener(p -> { versuche = 0; p.start(); spielt = true; melden(); });
+        mp.setOnPreparedListener(p -> { versuche = 0; if (spielt) { p.start(); melden(); } });
         mp.setOnErrorListener((p, w, x) -> { neuVerbinden(); return true; });
         mp.setOnCompletionListener(p -> neuVerbinden());
         try { mp.setDataSource(s.optString("url")); mp.prepareAsync(); } catch (Exception e) { neuVerbinden(); }
@@ -107,9 +120,12 @@ public class RadioDienst extends Service {
         melden();
     }
 
+    private boolean wartet;
     private void neuVerbinden() {
+        if (wartet || !spielt) return;
         if (versuche++ > 5) { spielt = false; melden(); return; }
-        haupt.postDelayed(() -> { if (spielt) starten(); }, 4000);
+        wartet = true;
+        haupt.postDelayed(() -> { wartet = false; if (spielt) starten(); }, 3000 + versuche * 2000L);
     }
 
     private void weiterSpielen() { if (mp == null) { starten(); return; } fokusHolen(); try { mp.start(); } catch (Exception e) { starten(); return; } spielt = true; melden(); }
@@ -118,7 +134,8 @@ public class RadioDienst extends Service {
 
     private void beenden() {
         spielt = false; nr = -1; freigeben();
-        if (Build.VERSION.SDK_INT >= 26 && fokus != null) am.abandonAudioFocusRequest(fokus);
+        if (Build.VERSION.SDK_INT >= 26 && fokus != null) am.abandonAudioFocusRequest(fokus); else am.abandonAudioFocus(fokusBeobachter);
+        hatFokus = false; imVordergrund = false;
         melden();
         stopForeground(true); stopSelf();
     }
@@ -162,8 +179,9 @@ public class RadioDienst extends Service {
               .addAction(new Notification.Action.Builder(android.R.drawable.ic_menu_close_clear_cancel, "Aus", aktion("stopp", 4)).build())
               .setStyle(new Notification.MediaStyle().setMediaSession(ms.getSessionToken()).setShowActionsInCompactView(0, 1, 2));
             Notification n = nb.build();
-            if (Build.VERSION.SDK_INT >= 29) startForeground(42, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK); else startForeground(42, n);
-            if (!spielt) stopForeground(false);
+            // nur einmal in den Vordergrund, danach nur die Benachrichtigung aktualisieren
+            if (!imVordergrund) { if (Build.VERSION.SDK_INT >= 29) startForeground(42, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK); else startForeground(42, n); imVordergrund = true; }
+            else ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(42, n);
         }
         if (beobachter != null) haupt.post(beobachter);
     }
