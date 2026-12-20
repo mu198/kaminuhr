@@ -2185,7 +2185,9 @@ let radioSender = null, radioLaut = 0.8, radioWiederholung = 0;
 function radioKarte() {
   if (!radioSender) return;
   jetztLaeuftIntern = true;
-  jetztLaeuftAnzeigen({ titel: radioSender.name, kuenstler: radioSender.info.replace(" · nur in der Weihnachtszeit", ""), app: "Radio · live", spielt: !radio.paused, laut: Math.round(radioLaut * 15), lautMax: 15, bild: senderBild(radioSender) });
+  let laut = Math.round(radioLaut * 15), lautMax = 15;
+  if (window.KaminSystem && KaminSystem.lautstaerke) { const v = KaminSystem.lautstaerke().split("/"); laut = +v[0]; lautMax = +v[1]; }
+  jetztLaeuftAnzeigen({ titel: radioSender.name, kuenstler: radioSender.info.replace(" · nur in der Weihnachtszeit", ""), app: "Radio · live", spielt: !radio.paused, laut, lautMax, bild: senderBild(radioSender) });
 }
 function senderBild(x) {
   const c = document.createElement("canvas"); c.width = c.height = 160; const g = c.getContext("2d");
@@ -2194,7 +2196,7 @@ function senderBild(x) {
 }
 function radioStarten(x) {
   radioSender = x; radioWiederholung = 0;
-  radio.src = x.url; radio.volume = radioLaut;
+  radio.src = x.url; radio.volume = window.KaminSystem ? 1 : radioLaut;
   radio.play().catch(() => {});
   document.getElementById("radioWahl").hidden = true;
   radioKarte(); senderMarkieren();
@@ -2207,12 +2209,15 @@ radio.addEventListener("pause", radioKarte);
   if (!radioSender || radioWiederholung > 5) return;
   radioWiederholung++; setTimeout(() => { if (radioSender) { radio.src = radioSender.url; radio.play().catch(() => {}); } }, 4000);
 }));
+setInterval(() => { if (radioSender && window.KaminSystem && !document.hidden) radioKarte(); }, 2000);
 function senderMarkieren() { document.querySelectorAll(".sender").forEach(b => b.classList.toggle("an", !!radioSender && b.dataset.id === radioSender.id)); }
 function radioSteuern(was) {
   const l = senderListe(), i = radioSender ? l.findIndex(x => x.id === radioSender.id) : -1;
   if (was === "playpause") { if (radio.paused) radio.play().catch(() => {}); else radio.pause(); }
   if (was === "weiter") radioStarten(l[(i + 1) % l.length]);
   if (was === "zurueck") radioStarten(l[(i - 1 + l.length) % l.length]);
+  // In der App: echte System-Lautstaerke (Medien) aendern; im Browser: Lautstaerke des Players
+  if ((was === "lauter" || was === "leiser") && window.KaminSystem && KaminSystem.lautstaerkeAendern) { KaminSystem.lautstaerkeAendern(was === "lauter" ? 1 : -1); radioKarte(); return; }
   if (was === "lauter") { radioLaut = Math.min(1, radioLaut + 1 / 15); radio.volume = radioLaut; radioKarte(); }
   if (was === "leiser") { radioLaut = Math.max(0, radioLaut - 1 / 15); radio.volume = radioLaut; radioKarte(); }
 }

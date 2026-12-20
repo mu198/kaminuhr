@@ -2,6 +2,7 @@ package de.mu1989.kaminuhr;
 
 import android.app.Activity;
 import android.app.WallpaperManager;
+import android.media.AudioManager;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.webkit.JavascriptInterface;
@@ -26,6 +27,16 @@ public class MainActivity extends Activity {
         musik = new Musik(this, web);
         updater = new Updater(this, web);
         web.addJavascriptInterface(new Object() {
+            // System-Lautstaerke (Medien) fuer das eingebaute Radio
+            @JavascriptInterface public String lautstaerke() {
+                AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+                return am.getStreamVolume(AudioManager.STREAM_MUSIC) + "/" + am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+            }
+            @JavascriptInterface public String lautstaerkeAendern(int richtung) {
+                AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+                am.adjustStreamVolume(AudioManager.STREAM_MUSIC, richtung > 0 ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER, 0);
+                return lautstaerke();
+            }
             @JavascriptInterface public void hintergrundSetzen() {
                 runOnUiThread(() -> {
                     try {
