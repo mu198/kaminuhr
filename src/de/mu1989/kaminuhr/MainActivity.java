@@ -3,6 +3,7 @@ package de.mu1989.kaminuhr;
 import android.app.Activity;
 import android.app.WallpaperManager;
 import android.media.AudioManager;
+import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.webkit.JavascriptInterface;
@@ -37,6 +38,20 @@ public class MainActivity extends Activity {
                 am.adjustStreamVolume(AudioManager.STREAM_MUSIC, richtung > 0 ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER, 0);
                 return lautstaerke();
             }
+            // Bildschirm sperren (Musik laeuft weiter); braucht einmalig die Geraeteadministrator-Freigabe „Bildschirm sperren“
+            @JavascriptInterface public void sperren() {
+                runOnUiThread(() -> {
+                    DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(DEVICE_POLICY_SERVICE);
+                    ComponentName adm = new ComponentName(MainActivity.this, KaminAdmin.class);
+                    if (dpm.isAdminActive(adm)) dpm.lockNow();
+                    else {
+                        Intent i = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
+                        i.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, adm);
+                        i.putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, "Damit der Knopf „Sperren“ den Bildschirm ausschalten kann. Die Kaminuhr darf damit nur sperren, sonst nichts.");
+                        startActivity(i);
+                    }
+                });
+            }
             @JavascriptInterface public void hintergrundSetzen() {
                 runOnUiThread(() -> {
                     try {
@@ -49,6 +64,18 @@ public class MainActivity extends Activity {
                 });
             }
         }, "KaminSystem");
+        web.addJavascriptInterface(new Object() {
+            @JavascriptInterface public void spielen(String liste, int nr) {
+                Intent i = new Intent(MainActivity.this, RadioDienst.class).setAction(RadioDienst.SPIELEN).putExtra("liste", liste).putExtra("nr", nr);
+                if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
+            }
+            @JavascriptInterface public void steuern(String was) {
+                if (RadioDienst.nr < 0) return;
+                startService(new Intent(MainActivity.this, RadioDienst.class).setAction(RadioDienst.STEUERN).putExtra("was", was));
+            }
+            @JavascriptInterface public String zustand() { return RadioDienst.nr + "," + RadioDienst.spielt; }
+        }, "KaminRadio");
+        RadioDienst.beobachter = () -> { if (web != null) web.evaluateJavascript("try{radioZustand(" + RadioDienst.nr + "," + RadioDienst.spielt + ")}catch(e){}", null); };
         setContentView(web);
         vollbild();
     }
@@ -75,5 +102,5 @@ public class MainActivity extends Activity {
         // hoechstens alle 12 Stunden still nach Updates sehen
         if (updater != null && System.currentTimeMillis() - letzteSuche > 12 * 3600000L) { letzteSuche = System.currentTimeMillis(); web.postDelayed(() -> updater.suchen(true), 8000); } }
     @Override protected void onPause() { if (musik != null) musik.stop(); if (web != null) { web.onPause(); } super.onPause(); }
-    @Override protected void onDestroy() { if (web != null) { web.destroy(); web = null; } super.onDestroy(); }
+    @Override protected void onDestroy() { RadioDienst.beobachter = null; if (web != null) { web.destroy(); web = null; } super.onDestroy(); }
 }

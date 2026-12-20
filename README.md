@@ -14,6 +14,7 @@ Eine ruhige, animierte Uhr für Android-Tablets, Fernseher und Bildschirmschoner
 - Bauernregel des Monats und ein Tagestext aus dem 100-jährigen Kalender
 - Eingebautes Radio mit großen Senderkacheln: Antenne Brandenburg, rbb 88.8, Schlager Radio, Radio Paloma, Paloma Kultschlager, MDR Schlagerwelt, in der Weihnachtszeit zusätzlich Weihnachtsschlager und Weihnachts-Hits (offizielle Live-Streams der Sender)
 - „Jetzt läuft“: Titel, Sender und Cover der Musik, die gerade auf dem Gerät spielt, mit Tasten für Zurück, Pause und Weiter
+- Knopf „Sperren“: Bildschirm aus, das Radio läuft weiter und lässt sich auf dem Sperrbildschirm steuern
 - Läuft als App, als Android-Bildschirmschoner und als Live-Hintergrund
 
 ## Zwei Ausgaben
@@ -40,6 +41,8 @@ Mindestens Android 7.1 (API 25), auch Fire TV.
 
 - **Internet**: für das Wetter, die Ortssuche und die Update-Suche auf GitHub
 - **Apps installieren**: nur für die eigenen Updates aus den GitHub-Releases
+- **Vordergrunddienst / Wakelock**: damit das Radio bei gesperrtem Bildschirm weiterspielt
+- **Geräteadministrator** (optional): nur die Richtlinie „Bildschirm sperren“ für den Knopf „Sperren“. Vor dem Deinstallieren unter Einstellungen > Sicherheit > Geräteadministratoren wieder abschalten.
 - **Zugriff auf Benachrichtigungen** (optional): nur um zu lesen, welche Musik gerade läuft. Es werden keine Benachrichtigungen gespeichert oder verschickt.
 
 Keine Werbung, kein Tracking, keine Konten.

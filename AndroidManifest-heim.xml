@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="de.mu1989.kaminuhr">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <application android:banner="@mipmap/ic_launcher" android:label="@string/app_name" android:icon="@mipmap/ic_launcher"
@@ -33,5 +36,12 @@
             <meta-data android:name="android.service.wallpaper" android:resource="@xml/kamin_hintergrund" />
         </service>
         <receiver android:name="de.mu1989.kaminuhr.UpdateEmpfaenger" android:exported="false" />
+        <service android:name="de.mu1989.kaminuhr.RadioDienst" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+        <receiver android:name="de.mu1989.kaminuhr.KaminAdmin" android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data android:name="android.app.device_admin" android:resource="@xml/kamin_admin" />
+            <intent-filter><action android:name="android.app.action.DEVICE_ADMIN_ENABLED" /></intent-filter>
+        </receiver>
     </application>
 </manifest>

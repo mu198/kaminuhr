@@ -40,7 +40,12 @@
   body.vorschau { cursor: auto; }
   body.hintergrund .uhr, body.hintergrund .temp, body.hintergrund #musik, body.hintergrund #musikErlauben, body.hintergrund #ortDialog { display: none !important; }
   #ortHintergrund[hidden], #ortUpdate[hidden], #updateHinweis[hidden] { display: none; }
-  #updateHinweis { position: fixed; right: 2vw; bottom: 3vh; z-index: 6; font: 1.9vh system-ui, sans-serif; color: #1a1008; background: #ffd27a; border: 0; border-radius: 1vh; padding: 1vh 1.6vh; cursor: pointer; }
+  #sperrKnopf { position: fixed; right: max(2vw, env(safe-area-inset-right, 0px)); bottom: max(3vh, env(safe-area-inset-bottom, 0px)); z-index: 5; display: flex; align-items: center; gap: 1vh;
+    font: 600 2.2vh system-ui, sans-serif; color: #fff3e2; background: rgba(16,10,6,.62); border: 1px solid rgba(255,226,191,.25); border-radius: 1.6vh; padding: 1.2vh 1.8vh; cursor: pointer; }
+  #sperrKnopf[hidden] { display: none; }
+  #sperrKnopf svg { width: 3vh; height: 3vh; fill: #ffd27a; }
+  body.hintergrund #sperrKnopf { display: none !important; }
+  #updateHinweis { position: fixed; right: 2vw; bottom: 11vh; z-index: 6; font: 1.9vh system-ui, sans-serif; color: #1a1008; background: #ffd27a; border: 0; border-radius: 1vh; padding: 1vh 1.6vh; cursor: pointer; }
   body.hintergrund #updateHinweis { display: none !important; }
   .temp { cursor: pointer; }
   #ortDialog { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 20; width: min(560px, 90vw); background: rgba(24,14,8,.95); color: #ffe9cc;
@@ -344,6 +349,7 @@
   <div id="radioSender"></div>
 </div>
 <button id="updateHinweis" hidden></button>
+<button id="sperrKnopf" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a5 5 0 0 0-5 5v4H5a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V11a1 1 0 0 0-1-1h-2V6a5 5 0 0 0-5-5zm-3 9V6a3 3 0 0 1 6 0v4H9zm3 4a2 2 0 0 1 1 3.73V20h-2v-2.27A2 2 0 0 1 12 14z"/></svg>Sperren</button>
 <button id="musikErlauben" hidden>Musik anzeigen: Zugriff erlauben</button>
 
 <script>
@@ -2167,6 +2173,10 @@ function musikAttrappe(was) {
   const d = Object.assign({}, attrappe[attrappeNr]); d.bild = d.bild(); d.spielt = attrappeSpielt; d.laut = attrappeLaut; d.lautMax = 15; jetztLaeuft(d);
 }
 
+// ---- Bildschirm sperren (nur in der App; Musik laeuft weiter) ----
+document.getElementById("sperrKnopf").hidden = !(window.KaminSystem && KaminSystem.sperren);
+document.getElementById("sperrKnopf").addEventListener("click", () => window.KaminSystem && KaminSystem.sperren());
+
 // ---- Eingebautes Radio (offizielle Live-Streams der Sender) ----
 const SENDER = [
   { id: "antbb", name: "Antenne Brandenburg", info: "rbb · Brandenburg", url: "https://dispatcher.rndfnk.com/rbb/antennebrandenburg/live/mp3/mid", farbe: "#c0272d", kurz: "AB" },
@@ -2181,13 +2191,21 @@ const SENDER = [
 function weihnachtszeit(d) { const m = d.getMonth(), t = d.getDate(); return (m === 10 && t >= 15) || m === 11 || (m === 0 && t <= 6); }
 function senderListe() { const wz = weihnachtszeit(jetzt()); return SENDER.filter(x => !x.saison || wz); }
 const radio = new Audio(); radio.preload = "none";
-let radioSender = null, radioLaut = 0.8, radioWiederholung = 0;
+let radioSender = null, radioLaut = 0.8, radioWiederholung = 0, nativSpielt = false;
+const NATIV = !!window.KaminRadio; // in der App spielt ein Hintergrunddienst (laeuft auch bei gesperrtem Bildschirm)
+const radioSpielt = () => NATIV ? nativSpielt : !radio.paused;
+function radioZustand(nr, spielt) {
+  const l = senderListe();
+  nativSpielt = !!spielt;
+  if (nr < 0 || !l[nr]) { if (radioSender) { radioSender = null; jetztLaeuftIntern = false; jetztLaeuft(null); senderMarkieren(); } return; }
+  radioSender = l[nr]; radioKarte(); senderMarkieren();
+}
 function radioKarte() {
   if (!radioSender) return;
   jetztLaeuftIntern = true;
   let laut = Math.round(radioLaut * 15), lautMax = 15;
   if (window.KaminSystem && KaminSystem.lautstaerke) { const v = KaminSystem.lautstaerke().split("/"); laut = +v[0]; lautMax = +v[1]; }
-  jetztLaeuftAnzeigen({ titel: radioSender.name, kuenstler: radioSender.info.replace(" · nur in der Weihnachtszeit", ""), app: "Radio · live", spielt: !radio.paused, laut, lautMax, bild: senderBild(radioSender) });
+  jetztLaeuftAnzeigen({ titel: radioSender.name, kuenstler: radioSender.info.replace(" · nur in der Weihnachtszeit", ""), app: "Radio · live", spielt: radioSpielt(), laut, lautMax, bild: senderBild(radioSender) });
 }
 function senderBild(x) {
   const c = document.createElement("canvas"); c.width = c.height = 160; const g = c.getContext("2d");
@@ -2195,13 +2213,18 @@ function senderBild(x) {
   return c.toDataURL("image/png");
 }
 function radioStarten(x) {
+  if (NATIV) {
+    const l = senderListe(); radioSender = x; nativSpielt = true;
+    KaminRadio.spielen(JSON.stringify(l), Math.max(0, l.findIndex(y => y.id === x.id)));
+    document.getElementById("radioWahl").hidden = true; radioKarte(); senderMarkieren(); return;
+  }
   radioSender = x; radioWiederholung = 0;
   radio.src = x.url; radio.volume = window.KaminSystem ? 1 : radioLaut;
   radio.play().catch(() => {});
   document.getElementById("radioWahl").hidden = true;
   radioKarte(); senderMarkieren();
 }
-function radioStopp() { radio.pause(); radio.removeAttribute("src"); radio.load(); radioSender = null; jetztLaeuftIntern = false; jetztLaeuft(null); senderMarkieren(); }
+function radioStopp() { if (NATIV) { KaminRadio.steuern("stopp"); radioSender = null; jetztLaeuftIntern = false; jetztLaeuft(null); senderMarkieren(); return; } radio.pause(); radio.removeAttribute("src"); radio.load(); radioSender = null; jetztLaeuftIntern = false; jetztLaeuft(null); senderMarkieren(); }
 radio.addEventListener("playing", () => { radioWiederholung = 0; radioKarte(); });
 radio.addEventListener("pause", radioKarte);
 // Stream abgerissen: nach kurzer Pause neu verbinden
@@ -2213,6 +2236,7 @@ setInterval(() => { if (radioSender && window.KaminSystem && !document.hidden) r
 function senderMarkieren() { document.querySelectorAll(".sender").forEach(b => b.classList.toggle("an", !!radioSender && b.dataset.id === radioSender.id)); }
 function radioSteuern(was) {
   const l = senderListe(), i = radioSender ? l.findIndex(x => x.id === radioSender.id) : -1;
+  if (NATIV && (was === "playpause" || was === "weiter" || was === "zurueck")) { KaminRadio.steuern(was); return; }
   if (was === "playpause") { if (radio.paused) radio.play().catch(() => {}); else radio.pause(); }
   if (was === "weiter") radioStarten(l[(i + 1) % l.length]);
   if (was === "zurueck") radioStarten(l[(i - 1 + l.length) % l.length]);
@@ -2234,7 +2258,9 @@ document.getElementById("radioKnopf").addEventListener("click", () => {
 });
 document.getElementById("radioZu").addEventListener("click", () => { document.getElementById("radioWahl").hidden = true; });
 // App im Hintergrund: Radio anhalten, damit nichts unbemerkt weiterlaeuft
-document.addEventListener("visibilitychange", () => { if (document.hidden && !HINTERGRUND && radioSender) radio.pause(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden && !HINTERGRUND && radioSender && !NATIV) radio.pause(); });
+// App neu geoeffnet: laufendes Radio wieder anzeigen
+if (NATIV) { const z = KaminRadio.zustand().split(","); setTimeout(() => radioZustand(+z[0], z[1] === "true"), 300); }
 
 // ---- Vorschau-Leiste (?vorschau=1) ----
 const BEISPIEL_DATUM = { januar: "2027-01-20", februar: "2027-02-12", maerz: "2027-03-10", april: "2027-04-20", mai_monat: "2027-05-22", juni: "2027-06-15",
