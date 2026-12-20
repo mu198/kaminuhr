@@ -47,3 +47,33 @@ Keine Werbung, kein Tracking, keine Konten.
 - Bauernregeln: überlieferter Volksmund
 
 Alle Bilder und Animationen werden im Programm gezeichnet. Es sind keine fremden Bilder, Schriften oder Töne enthalten.
+
+## Selbst bauen
+
+Die ganze Szene steckt in einer einzigen Datei: [`assets/schoner.html`](assets/schoner.html) (HTML, CSS und JavaScript, ohne Bibliotheken). Die Android-Hülle in [`src/`](src/de/mu1989/kaminuhr) zeigt sie in einer WebView an und liefert Bildschirmschoner, Live-Hintergrund und Musik-Anzeige.
+
+**Im Browser ausprobieren:** `assets/schoner.html` direkt öffnen. Nützliche Parameter:
+
+| Parameter | Wirkung |
+|---|---|
+| `?vorschau=1` | Auswahlleiste für Szene, Uhrzeit, Wetter, Ausgabe und Musik-Beispiel |
+| `?datum=2027-07-15` | so tun, als wäre dieses Datum |
+| `?stunde=21` | so tun, als wäre es diese Uhrzeit |
+| `?wetter=regen` | Testwetter: klar, wolkig, bedeckt, nebel, regen, schnee, gewitter |
+| `?ausgabe=zuhause` | Ausgabe `heim` oder `zuhause` |
+| `?flieger=1` | Vorbeiflieger sofort und dauernd |
+| `?hintergrund=1` | Ansicht wie im Live-Hintergrund (ohne Uhr und Text) |
+
+**APK bauen** (ohne Gradle, nur mit den Android-Build-Tools):
+
+```sh
+export ANDROID_SDK=~/Android/Sdk          # build-tools 36.0.0, platforms;android-36, cmdline-tools
+./build.sh heim                           # -> out-heim/kaminuhr-heim-<version>.apk
+./build.sh zuhause                        # -> out-zuhause/kaminuhr-<version>.apk
+```
+
+Ohne eigenen Schlüssel (`KEYSTORE`, `KEYSTORE_PASS_FILE`, `KEY_ALIAS`) signiert das Skript mit einem Debug-Schlüssel. Solche APKs lassen sich nicht als Update über die offiziellen Releases installieren.
+
+## Lizenz
+
+[MIT](LICENSE). Forks und Mitbauen sind willkommen.

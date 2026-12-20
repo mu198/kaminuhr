@@ -1,0 +1,63 @@
+package de.mu1989.kaminuhr;
+
+import android.app.Activity;
+import android.app.WallpaperManager;
+import android.content.ComponentName;
+import android.content.Intent;
+import android.webkit.JavascriptInterface;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
+import android.webkit.WebView;
+
+public class MainActivity extends Activity {
+    private WebView web;
+    private Musik musik;
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        web = Kamin.erstelle(this);
+        musik = new Musik(this, web);
+        web.addJavascriptInterface(new Object() {
+            @JavascriptInterface public void hintergrundSetzen() {
+                runOnUiThread(() -> {
+                    try {
+                        Intent i = new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER);
+                        i.putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, new ComponentName(MainActivity.this, KaminHintergrund.class));
+                        startActivity(i);
+                    } catch (Exception e) {
+                        try { startActivity(new Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER)); } catch (Exception e2) { }
+                    }
+                });
+            }
+        }, "KaminSystem");
+        setContentView(web);
+        vollbild();
+    }
+
+    @SuppressWarnings("deprecation")
+    private void vollbild() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(false);
+            WindowInsetsController c = getWindow().getInsetsController();
+            if (c != null) {
+                c.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+                c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            }
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+        }
+    }
+
+    @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) vollbild(); }
+    @Override protected void onResume() { super.onResume(); if (web != null) { web.onResume(); web.resumeTimers(); } if (musik != null) web.postDelayed(musik::start, 1500); }
+    @Override protected void onPause() { if (musik != null) musik.stop(); if (web != null) { web.onPause(); } super.onPause(); }
+    @Override protected void onDestroy() { if (web != null) { web.destroy(); web = null; } super.onDestroy(); }
+}
