@@ -66,6 +66,9 @@
   .sender .kreis { flex: none; width: 7vh; height: 7vh; border-radius: 50%; display: grid; place-items: center; font: 700 2.4vh system-ui, sans-serif; color: #fff; }
   .sender small { display: block; font-size: 1.9vh; opacity: .75; margin-top: .3vh; }
   body.hintergrund #radioKnopf, body.hintergrund #radioWahl { display: none !important; }
+  /* Radio-Knopf bleibt sichtbar: laeuft Musik, sitzt er links, die Musik-Karte rechts daneben */
+  body.musikAn #musik { left: calc(max(2vw, env(safe-area-inset-left, 0px)) + 15vh); max-width: min(46vw, 64vh); }
+  body.musikAn #radioKnopf { flex-direction: column; gap: .4vh; padding: 1.2vh 1.4vh; font-size: 1.8vh; width: 13vh; justify-content: center; }
   #mBild[hidden] { display: none; }
   #mBild { width: 9vh; height: 9vh; border-radius: 1vh; object-fit: cover; background: #3a2418; flex: none; }
   .mText { min-width: 0; display: flex; flex-direction: column; gap: .3vh; }
@@ -128,6 +131,14 @@
     .uhr .info { font-size: min(1.7vh, 3.2vw); }
     .temp { top: 2vh; right: 4vw; } .temp .grad { font-size: 6vh; }
     #musik { max-width: 92vw; left: 4vw; }
+    body.musikAn #musik { left: 4vw; max-width: 92vw; }
+    #musik { flex-wrap: wrap; right: 4vw; }
+    #musik .mText { flex: 1; }
+    #musik .mTasten { width: 100%; justify-content: space-between; }
+    .uhr { top: 8vh; }
+    .uhr .zeit { font-size: min(12vh, 22vw); }
+    .temp { top: 1.5vh; } .temp .grad { font-size: 4.5vh; } .temp .lage { font-size: 1.8vh; }
+    body.musikAn #radioKnopf { bottom: auto; top: 1.5vh; left: 4vw; width: auto; flex-direction: row; padding: 1vh 1.6vh; }
     body:not(.draussen) .temp { left: 4vw; top: 2vh; }
   }
 </style>
@@ -2116,9 +2127,8 @@ function jetztLaeuft(d) {
 function jetztLaeuftAnzeigen(d) {
   const el = document.getElementById("musik");
   clearTimeout(musikAus);
-  const rk = document.getElementById("radioKnopf");
-  if (!d || (!d.titel && !d.kuenstler)) { el.hidden = true; rk.hidden = false; return; }
-  rk.hidden = true;
+  if (!d || (!d.titel && !d.kuenstler)) { el.hidden = true; document.body.classList.remove("musikAn"); return; }
+  document.body.classList.add("musikAn");
   document.getElementById("mTitel").textContent = d.titel || d.app || "";
   document.getElementById("mKuenstler").textContent = [d.kuenstler, d.album].filter(Boolean).join(" · ");
   document.getElementById("mApp").textContent = d.app || "";
@@ -2129,7 +2139,7 @@ function jetztLaeuftAnzeigen(d) {
   if (d.lautMax) { lb.hidden = false; document.getElementById("mLautFill").style.width = Math.round(100 * d.laut / d.lautMax) + "%"; } else lb.hidden = true;
   el.hidden = false;
   // pausierte Musik nach 3 Minuten ausblenden
-  if (!d.spielt && !radioSender) musikAus = setTimeout(() => { el.hidden = true; rk.hidden = false; }, 180000);
+  if (!d.spielt && !radioSender) musikAus = setTimeout(() => { el.hidden = true; document.body.classList.remove("musikAn"); }, 180000);
 }
 function musikBerechtigung(ok) { const b = document.getElementById("musikErlauben"); b.hidden = ok || !window.KaminApp; }
 document.getElementById("musikErlauben").addEventListener("click", () => window.KaminApp && KaminApp.berechtigung());
