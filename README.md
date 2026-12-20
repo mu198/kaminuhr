@@ -17,6 +17,14 @@ Eine ruhige, animierte Uhr für Android-Tablets, Fernseher und Bildschirmschoner
 - Knopf „Sperren“: Bildschirm aus, das Radio läuft weiter und lässt sich auf dem Sperrbildschirm steuern
 - Läuft als App, als Android-Bildschirmschoner und als Live-Hintergrund
 
+## Startbildschirm (Heim-Ausgabe)
+
+Ab 2.5 kann „Kaminuhr Heim“ der Startbildschirm des Tablets sein: oben der Kamin, darunter bis zu 4 große Kacheln (zum Beispiel das eingebaute Radio, Musik, Fotos …) und „Mehr“ für eine zweite Seite mit bis zu 12 weiteren Apps. Neu installierte Apps erscheinen von selbst auf Seite 2.
+
+Unten rechts führt „Personal“ mit einer PIN (anfangs **1234**, bitte gleich ändern) zu den Einstellungen: Kacheln verteilen und umbenennen, Wetter-Ort, PIN ändern und nach Updates suchen.
+
+Einrichten: Home-Taste drücken und „Kaminuhr Heim“ als Standard wählen (oder in den Android-Einstellungen unter Standard-Apps › Startbildschirm-App).
+
 ## Zwei Ausgaben
 
 | APK | Für | Unterschied |

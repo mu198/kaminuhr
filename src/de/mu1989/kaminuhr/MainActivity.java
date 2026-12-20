@@ -16,15 +16,16 @@ import android.view.WindowManager;
 import android.webkit.WebView;
 
 public class MainActivity extends Activity {
-    private WebView web;
-    private Musik musik;
-    private Updater updater;
+    protected WebView web;
+    protected Musik musik;
+    protected Updater updater;
     private long letzteSuche;
+    private Runnable radioBeobachter;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        web = Kamin.erstelle(this);
+        web = Kamin.erstelle(this, parameter());
         musik = new Musik(this, web);
         updater = new Updater(this, web);
         web.addJavascriptInterface(new Object() {
@@ -75,10 +76,15 @@ public class MainActivity extends Activity {
             }
             @JavascriptInterface public String zustand() { return RadioDienst.nr + "," + RadioDienst.spielt; }
         }, "KaminRadio");
-        RadioDienst.beobachter = () -> { if (web != null) web.evaluateJavascript("try{radioZustand(" + RadioDienst.nr + "," + RadioDienst.spielt + ")}catch(e){}", null); };
-        setContentView(web);
+        radioBeobachter = () -> { if (web != null) web.evaluateJavascript("try{radioZustand(" + RadioDienst.nr + "," + RadioDienst.spielt + ")}catch(e){}", null); };
+        RadioDienst.beobachter = radioBeobachter;
+        setContentView(inhalt(web));
         vollbild();
     }
+
+    /** Fuer den Startbildschirm (Heim): andere Szenen-Parameter und eine Huelle um die Szene. */
+    protected String parameter() { return ""; }
+    protected View inhalt(WebView w) { return w; }
 
     @SuppressWarnings("deprecation")
     private void vollbild() {
@@ -98,9 +104,9 @@ public class MainActivity extends Activity {
     }
 
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) vollbild(); }
-    @Override protected void onResume() { super.onResume(); if (web != null) { web.onResume(); web.resumeTimers(); } if (musik != null) web.postDelayed(musik::start, 1500);
+    @Override protected void onResume() { super.onResume(); RadioDienst.beobachter = radioBeobachter; if (web != null) radioBeobachter.run(); if (web != null) { web.onResume(); web.resumeTimers(); } if (musik != null) web.postDelayed(musik::start, 1500);
         // hoechstens alle 12 Stunden still nach Updates sehen
         if (updater != null && System.currentTimeMillis() - letzteSuche > 12 * 3600000L) { letzteSuche = System.currentTimeMillis(); web.postDelayed(() -> updater.suchen(true), 8000); } }
     @Override protected void onPause() { if (musik != null) musik.stop(); if (web != null) { web.onPause(); } super.onPause(); }
-    @Override protected void onDestroy() { RadioDienst.beobachter = null; if (web != null) { web.destroy(); web = null; } super.onDestroy(); }
+    @Override protected void onDestroy() { if (RadioDienst.beobachter == radioBeobachter) RadioDienst.beobachter = null; if (web != null) { web.destroy(); web = null; } super.onDestroy(); }
 }
