@@ -1,5 +1,7 @@
 # Kaminuhr
 
+**Im Browser ausprobieren:** https://mu198.github.io/kaminuhr/ (Szene, Uhrzeit, Wetter und Ausgabe frei wählbar)
+
 Eine ruhige, animierte Uhr für Android-Tablets, Fernseher und Bildschirmschoner. Die Szene wechselt mit dem Jahr: zu Advent und Weihnachten ein Kamin mit Adventskranz und Strümpfen, sonst jeden Monat eine eigene Landschaft draußen, dazu besondere Bilder an den Feiertagen.
 
 ## Was die Uhr zeigt
