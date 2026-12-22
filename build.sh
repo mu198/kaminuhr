@@ -6,7 +6,7 @@
 # Umgebung:  ANDROID_SDK  (Standard: $ANDROID_HOME oder ~/Android/Sdk)
 #            KEYSTORE, KEYSTORE_PASS_FILE, KEY_ALIAS  (eigener Schluessel zum Signieren; ohne KEYSTORE wird ein Debug-Schluessel erzeugt)
 set -euo pipefail
-VAR=${1:-zuhause}; VC=53; VN=2.7.6
+VAR=${1:-zuhause}; VC=54; VN=2.7.7
 SDK=${ANDROID_SDK:-${ANDROID_HOME:-$HOME/Android/Sdk}}; BT=$SDK/build-tools/36.0.0; JAR=$SDK/platforms/android-36/android.jar
 D8=$SDK/cmdline-tools/latest/bin/d8; [ -x "$D8" ] || D8=$BT/d8
 cd "$(dirname "$0")"; O=out-$VAR; rm -rf $O; mkdir -p $O/gen $O/classes $O/dex $O/res $O/assets
