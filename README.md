@@ -1,6 +1,6 @@
 # Kaminuhr
 
-**Im Browser ausprobieren:** https://mu198.github.io/kaminuhr/ (Szene, Uhrzeit, Wetter und Ausgabe frei wählbar; wird bei jeder Änderung an `assets/schoner.html` automatisch neu gebaut)
+**Im Browser ausprobieren:** https://mu198.github.io/kaminuhr/ (Szene, Uhrzeit, Wetter und Ausgabe frei wählbar, jedes Tier lässt sich vorführen; wird bei jeder Änderung an `assets/schoner.html` automatisch neu gebaut)
 
 Eine ruhige, animierte Uhr für Android-Tablets, Fernseher und Bildschirmschoner. Die Szene wechselt mit dem Jahr: zu Advent und Weihnachten ein Kamin mit Adventskranz und Strümpfen, sonst jeden Monat eine eigene Landschaft draußen, dazu besondere Bilder an den Feiertagen.
 
@@ -8,6 +8,7 @@ Eine ruhige, animierte Uhr für Android-Tablets, Fernseher und Bildschirmschoner
 
 - Uhrzeit, Tageszeit in Worten („Es ist Sonntagvormittag“), Datum mit Jahr und Jahreszeit
 - Countdown bis zum nächsten Feiertag, am Feiertag ein Gruß
+- Das Fenster folgt dem Tag: Morgendämmerung, heller Tag mit Sonne oder Wolken, Abendrot, nachts Mond und Sterne. Sonnenauf- und -untergang werden für Datum und Wetter-Ort berechnet.
 - Aktuelle Temperatur und echtes Wetter, das sich auch im Bild zeigt (Schnee, Regen, Nebel, Wolken, Wind). Im Fenster schneit oder regnet es nur, wenn es draußen wirklich so ist.
 - Monatliche Landschaften: verschneites Dorf, Eissee, Störche, Regenbogen, Rapsfeld, Mohnwiese, Badesee, Ernte, Kraniche, Drachen, Novembernebel
 - Feiertage (u. a. Brandenburg): Silvester, Ostern, 1. Mai, Christi Himmelfahrt, Pfingsten, Tag der Deutschen Einheit, Reformationstag, Advent und Weihnachten
@@ -66,7 +67,7 @@ Die ganze Szene steckt in einer einzigen Datei: [`assets/schoner.html`](assets/s
 
 | Parameter | Wirkung |
 |---|---|
-| `?vorschau=1` | Auswahlleiste für Szene, Uhrzeit, Wetter, Ausgabe und Musik-Beispiel |
+| `?vorschau=1` | Auswahlleiste für Szene, Uhrzeit (auch Sonnenaufgang und Abendrot), Wetter, Ausgabe, Musik-Beispiel und Tiere zum Vorführen |
 | `?datum=2027-07-15` | so tun, als wäre dieses Datum |
 | `?stunde=21` | so tun, als wäre es diese Uhrzeit |
 | `?wetter=regen` | Testwetter: klar, wolkig, bedeckt, nebel, regen, schnee, gewitter |
