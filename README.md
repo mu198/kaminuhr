@@ -12,7 +12,7 @@ Eine ruhige, animierte Uhr für Android-Tablets, Fernseher und Bildschirmschoner
 - Monatliche Landschaften: verschneites Dorf, Eissee, Störche, Regenbogen, Rapsfeld, Mohnwiese, Badesee, Ernte, Kraniche, Drachen, Novembernebel
 - Feiertage (u. a. Brandenburg): Silvester, Ostern, 1. Mai, Christi Himmelfahrt, Pfingsten, Tag der Deutschen Einheit, Reformationstag, Advent und Weihnachten
 - Bauernregel des Monats und ein Tagestext aus dem 100-jährigen Kalender
-- Eingebautes Radio mit großen Senderkacheln: Antenne Brandenburg, rbb 88.8, Schlager Radio, Radio Paloma, Paloma Kultschlager, MDR Schlagerwelt, in der Weihnachtszeit zusätzlich Weihnachtsschlager und Weihnachts-Hits (offizielle Live-Streams der Sender)
+- Eingebautes Radio mit großen Senderkacheln: Antenne Brandenburg, Radio Paradiso, rbb 88.8, Schlager Radio, Radio Paloma, Paloma Kultschlager, MDR Schlagerwelt, in der Weihnachtszeit zusätzlich Weihnachtsschlager und Weihnachts-Hits (offizielle Live-Streams der Sender)
 - Tiere und kleine Geschichten: Alle paar Minuten kommt ganz ruhig ein Tier vorbei, und unter der Uhr stehen ein paar Sätze wie aus einem Bilderbuch. Egon, der Mops, schnarcht am Kamin, Kater Carlo kuschelt sich an ihn, Minka spielt mit dem Wollknäuel oder jagt Pieps bis ins Mauseloch, Bello und Waldi, der Dackel, schauen vorbei, hinter dem Baum lugt jemand hervor, dazu Rotkehlchen, Igel und Osterhase je nach Jahreszeit. Nachts schläft höchstens jemand am Kamin.
 - Kleine Überraschungen: Tiere antippen, den Baum antippen, aufs Mauseloch tippen, dreimal schnell auf die Uhrzeit tippen; an Weihnachten tragen die Tiere Mützen, an Silvester Partyhüte
 - „Jetzt läuft“: Titel, Sender und Cover der Musik, die gerade auf dem Gerät spielt, mit Tasten für Zurück, Pause und Weiter
