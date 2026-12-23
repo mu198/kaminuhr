@@ -570,7 +570,8 @@ function helligkeit(d) {
   const { auf, unter } = sonnenZeiten(d);
   const h = d.getHours() + d.getMinutes() / 60;
   const s = v => Math.max(0, Math.min(1, v));
-  return Math.min(s((h - auf + 0.6) / 1.2), s((unter + 0.6 - h) / 1.2));
+  // Daemmerung: etwa 50 Minuten vor Untergang wird es golden, gut 30 Minuten danach ist es dunkel (morgens umgekehrt)
+  return Math.min(s((h - auf + 0.55) / 1.4), s((unter + 0.55 - h) / 1.4));
 }
 
 // ================= Wetter (Open-Meteo, ohne Schluessel) =================
